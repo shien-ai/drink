@@ -161,7 +161,7 @@ var HEADERS = {
   '品項': ['店名', '分類', '品項', '中杯', '大杯', '說明', '停售'],
   '選項': ['店名', '選項名稱', '選擇', '必選', '可複選'],
   '開團': ['團號', '標題', '店名', '截止時間', '狀態', '建立時間', '備註', '允許自填'],
-  '訂單': ['下單時間', '訂單ID', '團號', '姓名', '品項', '尺寸', '選項', '數量', '單價', '小計', '備註', '已付款', '狀態', '取消碼', '自填']
+  '訂單': ['下單時間', '訂單ID', '團號', '分機號碼', '品項', '尺寸', '選項', '數量', '單價', '小計', '備註', '已付款', '狀態', '取消碼', '自填']
 };
 var SIZES = ['中杯', '大杯'];
 
@@ -240,7 +240,7 @@ function Core(DB, opts) {
   }
   function orderOut(o, admin) {
     var r = {
-      id: String(o['訂單ID']), time: t(o['下單時間']), name: str(o['姓名']), item: str(o['品項']), size: str(o['尺寸']),
+      id: String(o['訂單ID']), time: t(o['下單時間']), name: str(o['分機號碼']), item: str(o['品項']), size: str(o['尺寸']),
       opts: str(o['選項'], 300), qty: Number(o['數量']), unit: num(o['單價']), subtotal: num(o['小計']), note: str(o['備註']),
       custom: yes(o['自填'])
     };
@@ -271,7 +271,7 @@ function Core(DB, opts) {
       var g = findGroup(q.groupId);
       if (!isOpen(g)) fail('這團已經截止，無法再點囉');
       var name = str(q.name, 20);
-      if (!name) fail('請填寫姓名');
+      if (!name) fail('請填寫分機號');
       var cups = q.cups || [];
       if (!cups.length) fail('還沒有選飲料');
       if (cups.length > 20) fail('一次最多送出 20 筆');
@@ -311,7 +311,7 @@ function Core(DB, opts) {
         var id = String(g['團號']) + '-' + rnd(5);
         ids.push(id);
         return row('訂單', {
-          '下單時間': stamp, '訂單ID': id, '團號': String(g['團號']), '姓名': name, '品項': item.name, '尺寸': c.size,
+          '下單時間': stamp, '訂單ID': id, '團號': String(g['團號']), '分機號碼': name, '品項': item.name, '尺寸': c.size,
           '選項': text.join('・'), '數量': qty, '單價': unit, '小計': unit === '' ? '' : unit * qty, '備註': str(c.note, 50),
           '已付款': false, '狀態': '有效', '取消碼': token, '自填': !!c.custom
         });
@@ -373,7 +373,7 @@ function Core(DB, opts) {
       };
     },
     paid: function (q) {
-      activeOrders(q.groupId).filter(function (o) { return str(o['姓名']) === str(q.name); })
+      activeOrders(q.groupId).filter(function (o) { return str(o['分機號碼']) === str(q.name); })
         .forEach(function (o) { DB.set('訂單', o, { '已付款': !!q.paid }); });
       return {};
     },
@@ -773,7 +773,7 @@ async function viewGroup(id, tab = 'menu') {
     }
     drawLines();
     send.addEventListener('click', async () => {
-      if (!name.value.trim()) { err.textContent = '請填寫姓名'; return name.focus(); }
+      if (!name.value.trim()) { err.textContent = '請填寫分機號'; return name.focus(); }
       send.disabled = true; send.textContent = '送出中…'; err.textContent = '';
       try {
         const r = await api('order', { groupId: id, name: name.value.trim(),
