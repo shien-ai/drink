@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>飲料揪團</title>
+<style>
+  :root{
+    --bg:#f6f1ea; --card:#fff; --ink:#2a2420; --muted:#8b8077; --line:#e9e0d5;
+    --tea:#9a5b2e; --tea-soft:#f3e6d8; --ok:#3f7d5c; --warn:#c2412d;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.5}
+  button{font:inherit;color:inherit;cursor:pointer}
+  .wrap{max-width:760px;margin:auto;padding:0 16px}
+  header.top{padding:22px 0 8px}
+  header.top h1{margin:0;font-size:1.6rem;letter-spacing:.05em}
+  .sub{color:var(--muted);font-size:.92rem;margin:2px 0}
+  .demo{background:#fff4d6;border:1px solid #f0d58a;padding:8px 12px;border-radius:10px;font-size:.86rem;margin:10px 0}
+  .back{display:inline-block;margin:14px 0 0;color:var(--muted);text-decoration:none;font-size:.92rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
+  a.card{display:block;color:inherit;text-decoration:none}
+  a.card:active{transform:scale(.99)}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .grow{flex:1;min-width:0}
+  .title{font-weight:700;font-size:1.08rem}
+  .badge{display:inline-block;font-size:.78rem;padding:2px 8px;border-radius:999px;background:var(--tea-soft);color:var(--tea);white-space:nowrap}
+  .badge.off{background:#eee;color:#888}
+  .badge.hot{background:#fde3dc;color:var(--warn)}
+  h2{font-size:.95rem;color:var(--muted);margin:22px 0 6px;font-weight:600}
+  .empty{color:var(--muted);text-align:center;padding:36px 0}
+  footer{color:var(--muted);font-size:.85rem;text-align:center;padding:30px 0 120px}
+  footer a{color:var(--muted)}
+  .btn{background:var(--tea);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:600}
+  .btn:disabled{opacity:.45;cursor:default}
+  .btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+  .btn.small{padding:6px 12px;font-size:.88rem;font-weight:500}
+  .btn.danger{background:none;color:var(--warn);border:1px solid #f0c9c0}
+  .tabs{display:flex;gap:6px;margin:14px 0 4px;border-bottom:1px solid var(--line)}
+  .tabs button{background:none;border:0;padding:10px 12px;border-bottom:3px solid transparent;color:var(--muted);font-weight:600}
+  .tabs button.on{color:var(--ink);border-color:var(--tea)}
+  .banner{background:#eee;border-radius:10px;padding:10px 12px;margin:12px 0;color:#555;font-size:.92rem}
+  .drink{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line);
+    background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left}
+  .drink:last-child{border-bottom:0}
+  .drink .nm{font-weight:600}
+  .drink .ds{color:var(--muted);font-size:.84rem}
+  .drink .pr{color:var(--tea);font-size:.9rem;white-space:nowrap;text-align:right}
+  .cat{padding:2px 14px 4px}
+  .bar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:5}
+  .bar .wrap{display:flex;justify-content:space-between;align-items:center;padding:0}
+  .overlay{position:fixed;inset:0;background:rgba(30,20,10,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
+  .overlay.show{display:flex}
+  .sheet{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;
+    padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+  @media(min-width:640px){.overlay{align-items:center}.sheet{border-radius:18px}}
+  .sheet h3{margin:0 0 4px;font-size:1.2rem}
+  .opt-label{font-size:.88rem;color:var(--muted);margin:14px 0 6px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:.92rem}
+  .chip.on{background:var(--tea);border-color:var(--tea);color:#fff}
+  .stepper{display:flex;align-items:center;gap:14px}
+  .stepper button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:1.2rem}
+  label.f{display:block;font-size:.88rem;color:var(--muted);margin:12px 0 4px}
+  input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+  textarea{min-height:64px;resize:vertical}
+  .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+  .err{color:var(--warn);font-size:.9rem;min-height:1.2em;margin-top:8px}
+  .line{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.94rem}
+  .line:last-child{border-bottom:0}
+  .spec{color:var(--muted);font-size:.85rem}
+  .x{background:none;border:0;color:var(--muted);font-size:1.1rem;padding:0 4px}
+  .menuimg{width:100%;border-radius:10px;display:block;margin:8px 0;border:1px solid var(--line)}
+  .toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;
+    font-size:.92rem;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.show{opacity:1}
+  .stats{display:flex;gap:10px;margin:10px 0}
+  .stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .stat b{display:block;font-size:1.3rem}
+  .stat span{color:var(--muted);font-size:.82rem}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:.84rem;white-space:nowrap}
+  td.n{text-align:right;white-space:nowrap}
+  .paid{display:flex;align-items:center;gap:6px;font-size:.88rem;white-space:nowrap}
+  .paid input{width:auto}
+  .linkbox{display:flex;gap:8px;margin-top:8px}
+  .linkbox input{font-size:.85rem}
+  .tag{display:inline-block;font-size:.72rem;padding:0 6px;border-radius:6px;background:#e8eefc;color:#3b5bab;margin-left:6px;vertical-align:1px}
+  .pending{color:var(--warn)}
+  .addcustom{width:100%;margin:14px 0 4px;padding:14px;border:1.5px dashed #d6c4b0;background:#fffaf4;border-radius:14px;color:var(--tea);font-weight:600}
+  .ed-item{border-bottom:1px solid var(--line);padding:10px 0}
+  .ed-item:last-child{border-bottom:0}
+  .ed-row{display:flex;gap:6px;align-items:center;margin:4px 0}
+  .ed-row input{padding:8px 9px;font-size:.92rem}
+  .ed-row .p{width:68px;flex:none}
+  .ed-row .c{width:84px;flex:none}
+  .ck{display:flex;align-items:center;gap:4px;font-size:.85rem;color:var(--muted);white-space:nowrap}
+  .ck input{width:auto}
+  .ed-head{display:flex;gap:6px;font-size:.78rem;color:var(--muted);padding:0 0 2px}
+  .ed-head span:first-child{flex:1}.ed-head span{width:68px;text-align:center}
+  .savebar{position:sticky;bottom:0;background:var(--bg);padding:12px 0 calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+  .off-item{opacity:.55}
+  .loading{color:var(--muted);text-align:center;padding:40px 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 設定 =================
+ * 貼上 Apps Script 部署後的網址（結尾是 /exec）
+ * 留空 = 示範模式：資料只存在這個分頁裡，團主密碼是 1234
+ */
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxJw6enWAHg2UpSpvxnwe_EDIKKRPz3-UcSVkQ4ten14lGpOZYvbRj2vrCKLpm7wxYg/exec';
+/* ======================================= */
+
+/* ===== 範例資料（setup 時寫入試算表；示範模式也用這份） ===== */
+var SAMPLE = {
+  '店家': [
+    ['好茶日日', '02-1234-5678', '', '大杯需滿 10 杯外送'],
+    ['青山手搖', '02-8765-4321', '', '黑糖系列固定甜度']
+  ],
+  '品項': [
+    ['好茶日日', '純茶', '紅茶', 30, 35, '', false],
+    ['好茶日日', '純茶', '綠茶', 30, 35, '', false],
+    ['好茶日日', '純茶', '四季春青茶', 30, 35, '', false],
+    ['好茶日日', '純茶', '烏龍茶', 35, 40, '', false],
+    ['好茶日日', '奶茶', '奶茶', 45, 50, '', false],
+    ['好茶日日', '奶茶', '珍珠奶茶', 50, 55, '已含珍珠', false],
+    ['好茶日日', '奶茶', '烏龍奶茶', 50, 55, '', false],
+    ['好茶日日', '奶茶', '紅茶拿鐵', 55, 65, '鮮奶', false],
+    ['好茶日日', '果茶', '檸檬綠茶', 45, 55, '', false],
+    ['好茶日日', '果茶', '百香綠茶', 50, 60, '', false],
+    ['好茶日日', '果茶', '多多綠茶', 50, 60, '', false],
+    ['青山手搖', '經典', '四季春', 30, 35, '', false],
+    ['青山手搖', '經典', '冬瓜茶', 30, 35, '', false],
+    ['青山手搖', '經典', '冬瓜檸檬', 45, 55, '', false],
+    ['青山手搖', '鮮奶', '鮮奶茶', 55, 65, '', false],
+    ['青山手搖', '鮮奶', '黑糖珍珠鮮奶', '', 75, '只有大杯', false],
+    ['青山手搖', '特調', '葡萄柚綠', 60, 70, '', false]
+  ],
+  '選項': [
+    ['好茶日日', '甜度', '正常糖, 少糖, 半糖, 微糖, 無糖', true, false],
+    ['好茶日日', '冰塊', '正常冰, 少冰, 微冰, 去冰, 溫, 熱', true, false],
+    ['好茶日日', '加料', '珍珠+10, 椰果+10, 仙草+10, 布丁+15', false, true],
+    ['青山手搖', '甜度', '正常糖, 半糖, 微糖, 無糖', true, false],
+    ['青山手搖', '冰塊', '正常冰, 少冰, 微冰, 去冰, 溫, 熱', true, false],
+    ['青山手搖', '加料', '珍珠+10, 粉粿+15, 蘆薈+10', false, true],
+    ['青山手搖', '吸管', '要吸管, 不要吸管', false, false]
+  ]
+};
+
+/* ===== 揪團核心邏輯（網頁示範模式與 Apps Script 共用同一份） ===== */
+var HEADERS = {
+  '店家': ['店名', '電話', '菜單圖片網址', '備註'],
+  '品項': ['店名', '分類', '品項', '中杯', '大杯', '說明', '停售'],
+  '選項': ['店名', '選項名稱', '選擇', '必選', '可複選'],
+  '開團': ['團號', '標題', '店名', '截止時間', '狀態', '建立時間', '備註', '允許自填'],
+  '訂單': ['下單時間', '訂單ID', '團號', '姓名', '品項', '尺寸', '選項', '數量', '單價', '小計', '備註', '已付款', '狀態', '取消碼', '自填']
+};
+var SIZES = ['中杯', '大杯'];
+
+function Core(DB, opts) {
+  var now = function () { return opts.now(); };
+  function str(v, max) { return String(v == null ? '' : v).trim().slice(0, max || 100); }
+  function yes(v) { return v === true || String(v).toUpperCase() === 'TRUE'; }
+  function t(v) { return v instanceof Date ? v.getTime() : (v ? new Date(v).getTime() : 0); }
+  function num(v) { return v === '' || v == null ? null : Number(v); }
+  function rnd(n) {
+    var c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = '';
+    for (var i = 0; i < n; i++) s += c.charAt(Math.floor(Math.random() * c.length));
+    return s;
+  }
+  function fail(msg) { throw new Error(msg); }
+  function img(u) {
+    u = String(u).trim();
+    var m = u.match(/drive\.google\.com\/.*(?:\/d\/|[?&]id=)([\w-]+)/);
+    if (m) return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w2000';
+    return /^https:\/\//.test(u) ? u : '';
+  }
+  // 「珍珠+10, 椰果+10」→ [{name:'珍珠',price:10},...]
+  function parseChoices(s) {
+    return String(s || '').split(/[,，、\n]/).map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) {
+      var m = x.match(/^(.*?)\s*[+＋]\s*\$?(\d+)\s*元?$/);
+      return m ? { name: m[1].trim(), price: Number(m[2]) } : { name: x, price: 0 };
+    }).filter(function (c) { return c.name; });
+  }
+  function joinChoices(list) {
+    return list.map(function (c) { return c.name + (c.price ? '+' + c.price : ''); }).join(', ');
+  }
+  function uniq(list, what) {
+    var seen = {};
+    list.forEach(function (x) { if (seen[x]) fail(what + '「' + x + '」重複了'); seen[x] = 1; });
+  }
+
+  function findGroup(id) {
+    var g = DB.all('開團').filter(function (r) { return String(r['團號']) === String(id); })[0];
+    if (!g) fail('找不到這個團，可能已被刪除');
+    return g;
+  }
+  function isOpen(g) { return g['狀態'] === '開放' && t(g['截止時間']) > now(); }
+  function activeOrders(id) {
+    return DB.all('訂單').filter(function (o) { return String(o['團號']) === String(id) && o['狀態'] !== '已取消'; });
+  }
+  function groupInfo(g) {
+    var cups = activeOrders(g['團號']).reduce(function (s, o) { return s + Number(o['數量']); }, 0);
+    return { allowCustom: yes(g['允許自填']),
+      id: String(g['團號']), title: str(g['標題']), shop: str(g['店名']), note: str(g['備註'], 300),
+      deadline: t(g['截止時間']), status: str(g['狀態']), open: isOpen(g), cups: cups
+    };
+  }
+  function byShop(table, name) {
+    return DB.all(table).filter(function (r) { return str(r['店名']) === name; });
+  }
+  // admin=true 時包含停售品項，並回傳可編輯的原始欄位
+  function shopData(name, admin) {
+    var s = byShop('店家', name)[0];
+    if (!s) fail('找不到店家「' + name + '」');
+    var items = byShop('品項', name).filter(function (r) { return str(r['品項']) && (admin || !yes(r['停售'])); })
+      .map(function (r) {
+        var it = { cat: str(r['分類']) || '飲品', name: str(r['品項']), desc: str(r['說明'], 200), m: num(r['中杯']), l: num(r['大杯']) };
+        if (admin) it.off = yes(r['停售']);
+        it.price = {};
+        if (it.m != null) it.price['中杯'] = it.m;
+        if (it.l != null) it.price['大杯'] = it.l;
+        return it;
+      }).filter(function (i) { return admin || Object.keys(i.price).length; });
+    var options = byShop('選項', name).filter(function (r) { return str(r['選項名稱']); }).map(function (r) {
+      return { group: str(r['選項名稱'], 20), choices: parseChoices(r['選擇']), required: yes(r['必選']), multi: yes(r['可複選']) };
+    }).filter(function (o) { return admin || o.choices.length; });
+    var out = { name: name, phone: str(s['電話']), note: str(s['備註'], 300), items: items, options: options,
+      menuImages: String(s['菜單圖片網址'] || '').split(/[\s,，]+/).map(img).filter(Boolean) };
+    if (admin) out.menu = str(s['菜單圖片網址'], 2000);
+    return out;
+  }
+  function orderOut(o, admin) {
+    var r = {
+      id: String(o['訂單ID']), time: t(o['下單時間']), name: str(o['姓名']), item: str(o['品項']), size: str(o['尺寸']),
+      opts: str(o['選項'], 300), qty: Number(o['數量']), unit: num(o['單價']), subtotal: num(o['小計']), note: str(o['備註']),
+      custom: yes(o['自填'])
+    };
+    if (admin) { r.paid = yes(o['已付款']); r.status = str(o['狀態']); }
+    return r;
+  }
+  function row(table, obj) {
+    var r = {};
+    HEADERS[table].forEach(function (k) { r[k] = obj[k] === undefined ? '' : obj[k]; });
+    return r;
+  }
+
+  var PUBLIC = {
+    groups: function () {
+      var week = 7 * 864e5;
+      var gs = DB.all('開團').map(groupInfo).filter(function (g) { return g.open || now() - g.deadline < week; });
+      gs.sort(function (a, b) { return (b.open - a.open) || (a.open ? a.deadline - b.deadline : b.deadline - a.deadline); });
+      return { groups: gs };
+    },
+    group: function (q) {
+      var g = findGroup(q.id);
+      return {
+        group: groupInfo(g), shop: shopData(str(g['店名'])),
+        orders: activeOrders(g['團號']).map(function (o) { return orderOut(o, false); })
+      };
+    },
+    order: function (q) {
+      var g = findGroup(q.groupId);
+      if (!isOpen(g)) fail('這團已經截止，無法再點囉');
+      var name = str(q.name, 20);
+      if (!name) fail('請填寫姓名');
+      var cups = q.cups || [];
+      if (!cups.length) fail('還沒有選飲料');
+      if (cups.length > 20) fail('一次最多送出 20 筆');
+      var shop = shopData(str(g['店名']));
+      var token = rnd(10), ids = [], stamp = new Date(now());
+      var rows = cups.map(function (c) {
+        var item, base;
+        if (c.custom) {
+          if (!yes(g['允許自填'])) fail('這團沒有開放自己填品項');
+          item = { name: str(c.item, 30) };
+          if (!item.name) fail('請填寫飲料名稱');
+          if (c.size && SIZES.indexOf(c.size) < 0) fail('尺寸不正確');
+          base = num(c.price);
+          if (base != null && !(base >= 0 && base <= 9999)) fail('「' + item.name + '」的價格不正確');
+          if (base != null) base = Math.round(base);
+        } else {
+          item = shop.items.filter(function (i) { return i.name === c.item; })[0];
+          if (!item) fail('「' + c.item + '」目前沒有供應，請重新整理');
+          if (!(c.size in item.price)) fail('「' + c.item + '」沒有' + c.size);
+          base = item.price[c.size];
+        }
+        var picked = c.opts || {}, extra = 0, text = [];
+        shop.options.forEach(function (o) {
+          var sel = [].concat(picked[o.group] || []).map(String).filter(function (x, i, a) { return a.indexOf(x) === i; });
+          if (o.required && !sel.length) fail('「' + c.item + '」請選擇' + o.group);
+          if (!o.multi && sel.length > 1) fail(o.group + '只能選一個');
+          sel.forEach(function (n) {
+            var ch = o.choices.filter(function (x) { return x.name === n; })[0];
+            if (!ch) fail(o.group + '「' + n + '」不存在，請重新整理');
+            extra += ch.price;
+            text.push(n);
+          });
+        });
+        var qty = Math.floor(Number(c.qty));
+        if (!(qty >= 1 && qty <= 20)) fail('數量需在 1～20 之間');
+        var unit = base == null ? '' : base + extra;
+        var id = String(g['團號']) + '-' + rnd(5);
+        ids.push(id);
+        return row('訂單', {
+          '下單時間': stamp, '訂單ID': id, '團號': String(g['團號']), '姓名': name, '品項': item.name, '尺寸': c.size,
+          '選項': text.join('・'), '數量': qty, '單價': unit, '小計': unit === '' ? '' : unit * qty, '備註': str(c.note, 50),
+          '已付款': false, '狀態': '有效', '取消碼': token, '自填': !!c.custom
+        });
+      });
+      rows.forEach(function (r) { DB.add('訂單', r); });
+      return { ids: ids, token: token, total: rows.reduce(function (s, r) { return s + (Number(r['小計']) || 0); }, 0),
+        pending: rows.filter(function (r) { return r['小計'] === ''; }).length };
+    },
+    cancel: function (q) {
+      var o = DB.all('訂單').filter(function (r) { return String(r['訂單ID']) === String(q.id); })[0];
+      if (!o || o['狀態'] === '已取消') fail('找不到這筆訂單');
+      if (!q.token || String(o['取消碼']) !== String(q.token)) fail('只能取消自己在這台裝置點的飲料');
+      if (!isOpen(findGroup(o['團號']))) fail('已經截止，請直接聯絡團主');
+      DB.set('訂單', o, { '狀態': '已取消' });
+      return {};
+    }
+  };
+
+  var ADMIN = {
+    login: function () { return {}; },
+    admin: function () {
+      var gs = DB.all('開團').map(groupInfo);
+      gs.sort(function (a, b) { return b.deadline - a.deadline; });
+      var shops = DB.all('店家').map(function (s) { return str(s['店名']); }).filter(Boolean).map(function (n) {
+        return { name: n, items: byShop('品項', n).length, options: byShop('選項', n).length };
+      });
+      return { groups: gs, shops: shops };
+    },
+    create: function (q) {
+      var shop = str(q.shop);
+      shopData(shop);
+      var dl = Number(q.deadline);
+      if (!(dl > now())) fail('截止時間必須在現在之後');
+      var id = 'G' + rnd(5);
+      DB.add('開團', row('開團', {
+        '團號': id, '標題': str(q.title, 40) || (shop + ' 飲料團'), '店名': shop,
+        '截止時間': new Date(dl), '狀態': '開放', '建立時間': new Date(now()), '備註': str(q.note, 300),
+        '允許自填': q.allowCustom !== false
+      }));
+      return { id: id };
+    },
+    update: function (q) {
+      var g = findGroup(q.id), patch = {};
+      if (q.status) {
+        if (['開放', '截止'].indexOf(q.status) < 0) fail('狀態不正確');
+        patch['狀態'] = q.status;
+      }
+      if (q.deadline) patch['截止時間'] = new Date(Number(q.deadline));
+      if (q.allowCustom !== undefined) patch['允許自填'] = !!q.allowCustom;
+      DB.set('開團', g, patch);
+      return { group: groupInfo(g) };
+    },
+    orders: function (q) {
+      var g = findGroup(q.id);
+      return {
+        group: groupInfo(g),
+        orders: DB.all('訂單').filter(function (o) { return String(o['團號']) === String(q.id); })
+          .map(function (o) { return orderOut(o, true); })
+      };
+    },
+    paid: function (q) {
+      activeOrders(q.groupId).filter(function (o) { return str(o['姓名']) === str(q.name); })
+        .forEach(function (o) { DB.set('訂單', o, { '已付款': !!q.paid }); });
+      return {};
+    },
+    price: function (q) {
+      var o = DB.all('訂單').filter(function (r) { return String(r['訂單ID']) === String(q.id); })[0];
+      if (!o) fail('找不到這筆訂單');
+      var u = num(q.unit);
+      if (u != null && !(u >= 0 && u <= 9999)) fail('價格不正確');
+      if (u != null) u = Math.round(u);
+      DB.set('訂單', o, { '單價': u == null ? '' : u, '小計': u == null ? '' : u * Number(o['數量']) });
+      return {};
+    },
+    remove: function (q) {
+      var o = DB.all('訂單').filter(function (r) { return String(r['訂單ID']) === String(q.id); })[0];
+      if (!o) fail('找不到這筆訂單');
+      DB.set('訂單', o, { '狀態': '已取消' });
+      return {};
+    },
+
+    /* ---- 店家與菜單 ---- */
+    shopGet: function (q) { return { shop: shopData(str(q.name), true) }; },
+    shopSave: function (q) {
+      var s = q.shop || {}, orig = str(q.original, 30), name = str(s.name, 30);
+      if (!name) fail('請填寫店名');
+      if (name !== orig && byShop('店家', name).length) fail('已經有叫「' + name + '」的店家');
+      if (orig && !byShop('店家', orig).length) fail('找不到原本的店家，請重新整理');
+
+      var items = (s.items || []).map(function (i) {
+        var it = { cat: str(i.cat, 20) || '飲品', name: str(i.name, 40), desc: str(i.desc, 200), m: num(i.m), l: num(i.l), off: !!i.off };
+        if (!it.name) fail('有品項沒有填名稱');
+        [it.m, it.l].forEach(function (p) { if (p != null && !(p >= 0 && p <= 9999)) fail('「' + it.name + '」的價格不正確'); });
+        if (it.m == null && it.l == null) fail('「' + it.name + '」至少要填一個價格');
+        return it;
+      });
+      uniq(items.map(function (i) { return i.name; }), '品項');
+      var options = (s.options || []).map(function (o) {
+        var op = { group: str(o.group, 20), required: !!o.required, multi: !!o.multi,
+          choices: (o.choices || []).map(function (c) { return { name: str(c.name, 20).replace(/[,，、+＋]/g, ' ').trim(), price: Math.max(0, Math.round(Number(c.price) || 0)) }; })
+            .filter(function (c) { return c.name; }) };
+        if (!op.group) fail('有選項沒有填名稱');
+        if (!op.choices.length) fail('選項「' + op.group + '」至少要有一個選擇');
+        uniq(op.choices.map(function (c) { return c.name; }), op.group + ' 的選擇');
+        return op;
+      });
+      uniq(options.map(function (o) { return o.group; }), '選項名稱');
+
+      var other = function (r) { return str(r['店名']) !== orig; };
+      DB.replace('店家', other, [row('店家', { '店名': name, '電話': str(s.phone, 30), '菜單圖片網址': str(s.menu, 2000), '備註': str(s.note, 300) })]);
+      DB.replace('品項', other, items.map(function (i) {
+        return row('品項', { '店名': name, '分類': i.cat, '品項': i.name, '中杯': i.m == null ? '' : i.m, '大杯': i.l == null ? '' : i.l, '說明': i.desc, '停售': i.off });
+      }));
+      DB.replace('選項', other, options.map(function (o) {
+        return row('選項', { '店名': name, '選項名稱': o.group, '選擇': joinChoices(o.choices), '必選': o.required, '可複選': o.multi });
+      }));
+      if (orig && orig !== name) {
+        DB.all('開團').filter(function (g) { return str(g['店名']) === orig; }).forEach(function (g) { DB.set('開團', g, { '店名': name }); });
+      }
+      return { name: name };
+    },
+    shopDelete: function (q) {
+      var name = str(q.name, 30);
+      var using = DB.all('開團').filter(function (g) { return str(g['店名']) === name && isOpen(g); });
+      if (using.length) fail('還有開放中的團使用這家店，請先截止「' + str(using[0]['標題']) + '」');
+      var other = function (r) { return str(r['店名']) !== name; };
+      ['店家', '品項', '選項'].forEach(function (tb) { DB.replace(tb, other, []); });
+      return {};
+    }
+  };
+
+  return {
+    handle: function (req) {
+      try {
+        req = req || {};
+        var a = String(req.action || '');
+        var res;
+        if (PUBLIC.hasOwnProperty(a)) res = PUBLIC[a](req);
+        else if (ADMIN.hasOwnProperty(a)) {
+          if (!opts.password || String(req.password) !== String(opts.password)) return { ok: false, error: '團主密碼錯誤', auth: true };
+          res = ADMIN[a](req);
+        } else fail('未知的操作');
+        res.ok = true;
+        return res;
+      } catch (e) {
+        return { ok: false, error: String(e && e.message || e) };
+      }
+    }
+  };
+}
+
+
+/* ---------- 資料存取 ---------- */
+let mock = null;
+function setupMock() {
+  const T = {};
+  Object.keys(HEADERS).forEach(n => {
+    T[n] = (SAMPLE[n] || []).map((r, i) => { const o = { _row: i + 2 }; HEADERS[n].forEach((k, j) => o[k] = r[j]); return o; });
+  });
+  const DB = {
+    all: n => T[n],
+    add: (n, o) => { o._row = T[n].length + 2; T[n].push(o); },
+    set: (n, o, p) => Object.assign(o, p),
+    replace: (n, keep, rows) => { T[n] = T[n].filter(keep).concat(rows); }
+  };
+  mock = Core(DB, { password: '1234', now: () => Date.now() });
+  const g = mock.handle({ action: 'create', password: '1234', shop: '好茶日日', title: '週三下午茶', deadline: Date.now() + 2 * 3600e3, note: '17:00 前到，飲料放茶水間' });
+  mock.handle({ action: 'order', groupId: g.id, name: '小美', cups: [{ item: '珍珠奶茶', size: '大杯', opts: { 甜度: '半糖', 冰塊: '少冰' }, qty: 1 }] });
+  mock.handle({ action: 'order', groupId: g.id, name: '阿傑', cups: [
+    { item: '檸檬綠茶', size: '中杯', opts: { 甜度: '微糖', 冰塊: '去冰', 加料: ['椰果'] }, qty: 1 },
+    { custom: true, item: '冬季限定桂圓紅棗茶', size: '大杯', price: '', opts: { 甜度: '半糖', 冰塊: '熱' }, qty: 1, note: '菜單背面那款' }] });
+  mock.handle({ action: 'create', password: '1234', shop: '青山手搖', title: '週五慶生團', deadline: Date.now() + 26 * 3600e3, allowCustom: false });
+}
+
+async function api(action, data = {}) {
+  const body = Object.assign({ action }, data);
+  let r;
+  if (!SCRIPT_URL) {
+    if (!mock) setupMock();
+    await new Promise(ok => setTimeout(ok, 200));
+    r = JSON.parse(JSON.stringify(mock.handle(JSON.parse(JSON.stringify(body)))));
+  } else {
+    const res = await fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+    r = await res.json();
+  }
+  if (!r.ok) {
+    if (r.auth) store.del('pw', sessionStorage);
+    const e = new Error(r.error || '發生錯誤'); e.auth = r.auth; throw e;
+  }
+  return r;
+}
+const adminApi = (action, data = {}) => api(action, Object.assign({ password: store.get('pw', sessionStorage) || '' }, data));
+
+/* ---------- 小工具 ---------- */
+const store = {
+  get(k, s = localStorage) { try { return s.getItem(k); } catch { return null; } },
+  set(k, v, s = localStorage) { try { s.setItem(k, v); } catch {} },
+  del(k, s = localStorage) { try { s.removeItem(k); } catch {} },
+  json(k) { try { return JSON.parse(this.get(k) || '{}'); } catch { return {}; } }
+};
+const $ = id => document.getElementById(id);
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === false || v == null) continue;
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'value') e.value = v;
+    else if (k === 'checked') e.checked = !!v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  kids.flat(9).forEach(c => { if (c != null && c !== false && c !== '') e.append(c instanceof Node ? c : document.createTextNode(String(c))); });
+  return e;
+}
+const money = n => 'NT$ ' + Number(n || 0).toLocaleString('zh-TW');
+const price = n => n == null ? '待確認' : '$' + Number(n).toLocaleString('zh-TW');
+const known = list => list.reduce((s, o) => s + (o.subtotal || 0), 0);
+const unknown = list => list.filter(o => o.subtotal == null).length;
+const WD = '日一二三四五六';
+function when(ms) {
+  const d = new Date(ms), p = n => String(n).padStart(2, '0');
+  return `${d.getMonth() + 1}/${d.getDate()}（${WD[d.getDay()]}）${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function left(ms) {
+  const m = Math.round((ms - Date.now()) / 60000);
+  if (m <= 0) return '已截止';
+  if (m < 60) return `剩 ${m} 分鐘`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `剩 ${h} 小時 ${m % 60} 分`;
+  return `剩 ${Math.floor(h / 24)} 天 ${h % 24} 小時`;
+}
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2200);
+}
+function openSheet(...kids) { $('sheet').replaceChildren(el('div', {}, kids)); $('overlay').classList.add('show'); $('sheet').scrollTop = 0; }
+function closeSheet() { $('overlay').classList.remove('show'); }
+$('overlay').addEventListener('click', e => { if (e.target.id === 'overlay') closeSheet(); });
+function groupLink(id) { return location.href.split('#')[0] + '#/g/' + encodeURIComponent(id); }
+async function copy(text, msg = '已複製') {
+  try { await navigator.clipboard.writeText(text); toast(msg); }
+  catch { window.prompt('請複製：', text); }
+}
+const spec = c => [c.size, c.opts].filter(Boolean).join('・');
+const customTag = o => o.custom && el('span', { class: 'tag' }, '自填');
+function page(...kids) {
+  $('app').replaceChildren(el('div', { class: 'wrap' },
+    !SCRIPT_URL && el('div', { class: 'demo' }, '示範模式：資料不會儲存，重新整理就會重置。團主密碼為 1234。'),
+    ...kids));
+  window.scrollTo(0, 0);
+}
+function loading() { page(el('p', { class: 'loading' }, '載入中…')); }
+function failed(e, back = '#/') {
+  page(el('a', { class: 'back', href: back }, '← 返回'), el('p', { class: 'empty' }, '載入失敗：' + e.message));
+}
+function ask(title, input, hint) {
+  return new Promise(done => {
+    const ok = el('button', { class: 'btn', onclick: () => { closeSheet(); done(input.value); } }, '確定');
+    input.addEventListener('keydown', e => e.key === 'Enter' && ok.click());
+    openSheet(el('h3', {}, title), hint && el('p', { class: 'spec' }, hint), input,
+      el('div', { class: 'actions' }, el('button', { class: 'btn ghost', onclick: () => { closeSheet(); done(null); } }, '取消'), ok));
+    input.focus();
+  });
+}
+
+/* ---------- 路由 ---------- */
+let timer = null;
+function route() {
+  clearInterval(timer); closeSheet(); document.querySelector('.bar')?.remove();
+  const h = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
+  if (h[0] === 'g' && h[1]) return viewGroup(h[1]);
+  if (h[0] === 'admin' && h[1] === 'shop') return viewShopEditor(h[2] || '');
+  if (h[0] === 'admin') return h[1] ? viewAdminGroup(h[1]) : viewAdmin();
+  return viewHome();
+}
+window.addEventListener('hashchange', route);
+function tick(fn) { clearInterval(timer); timer = setInterval(fn, 30000); }
+
+/* ================= 首頁：開放中的團 ================= */
+async function viewHome() {
+  loading();
+  try {
+    const { groups } = await api('groups');
+    const open = groups.filter(g => g.open), closed = groups.filter(g => !g.open);
+    const card = g => el('a', { class: 'card', href: '#/g/' + encodeURIComponent(g.id) },
+      el('div', { class: 'row' },
+        el('div', { class: 'grow' },
+          el('div', { class: 'title' }, g.title),
+          el('div', { class: 'sub' }, g.shop + '　·　已點 ' + g.cups + ' 杯')),
+        g.open ? el('span', { class: 'badge' + (g.deadline - Date.now() < 3600e3 ? ' hot' : ''), 'data-dl': g.deadline }, left(g.deadline))
+               : el('span', { class: 'badge off' }, '已截止')),
+      el('div', { class: 'sub' }, '截止 ' + when(g.deadline)));
+    page(
+      el('header', { class: 'top' }, el('h1', {}, '飲料揪團'), el('p', { class: 'sub' }, '選一團，從團主指定的店家點飲料')),
+      open.length ? open.map(card) : el('p', { class: 'empty' }, '目前沒有開放中的團'),
+      closed.length > 0 && el('h2', {}, '最近截止'), closed.map(card),
+      el('footer', {}, el('a', { href: '#/admin' }, '團主管理')));
+    tick(() => document.querySelectorAll('[data-dl]').forEach(b => b.textContent = left(+b.dataset.dl)));
+  } catch (e) { failed(e); }
+}
+
+/* ================= 點飲料頁 ================= */
+let cart = [];
+async function viewGroup(id, tab = 'menu') {
+  loading();
+  let data;
+  try { data = await api('group', { id }); } catch (e) { return failed(e); }
+  const { group: g, shop } = data;
+  if (cart.length && cart.gid !== id) cart = [];
+  cart.gid = id;
+  const mine = store.json('drink-tokens');
+  const body = el('div');
+
+  function tabs() {
+    const cups = data.orders.reduce((s, o) => s + o.qty, 0);
+    return el('div', { class: 'tabs' },
+      el('button', { class: tab === 'menu' ? 'on' : '', onclick: () => { tab = 'menu'; draw(); } }, '點飲料'),
+      el('button', { class: tab === 'list' ? 'on' : '', onclick: async () => { tab = 'list'; await refresh(); draw(); } }, `大家點了（${cups} 杯）`));
+  }
+  async function refresh() { try { data = await api('group', { id }); } catch (e) { toast(e.message); } }
+  function draw() { body.replaceChildren(tabs(), tab === 'menu' ? menuTab() : listTab()); drawBar(); }
+
+  function customBtn() {
+    return g.allowCustom && g.open && el('button', { class: 'addcustom', onclick: () => pick(null) }, '＋ 菜單上沒有？自己填');
+  }
+  function menuTab() {
+    const cats = [...new Set(shop.items.map(i => i.cat))];
+    return el('div', {},
+      !g.open && el('div', { class: 'banner' }, '這團已經截止，只能看菜單，不能再點了。'),
+      shop.note && el('p', { class: 'sub' }, '店家備註：' + shop.note),
+      cats.map(c => el('div', {}, el('h2', {}, c), el('div', { class: 'card cat' },
+        shop.items.filter(i => i.cat === c).map(i => el('button', { class: 'drink', onclick: () => pick(i) },
+          el('div', { class: 'grow' }, el('div', { class: 'nm' }, i.name), i.desc && el('div', { class: 'ds' }, i.desc)),
+          el('div', { class: 'pr' }, Object.entries(i.price).map(([s, p]) => el('div', {}, s.slice(0, 1) + ' $' + p)))))))),
+      !shop.items.length && el('p', { class: 'empty' }, g.allowCustom ? '團主沒有列出品項，請看菜單圖片後自己填' : '這家店還沒有設定品項'),
+      customBtn(),
+      shop.options.filter(o => o.choices.some(c => c.price)).map(o => el('p', { class: 'sub' },
+        o.group + '：' + o.choices.map(c => c.name + (c.price ? ` +$${c.price}` : '')).join('、'))));
+  }
+
+  function listTab() {
+    const people = {};
+    data.orders.forEach(o => (people[o.name] = people[o.name] || []).push(o));
+    const names = Object.keys(people);
+    if (!names.length) return el('p', { class: 'empty' }, '還沒有人點，當第一個吧！');
+    const pend = unknown(data.orders);
+    return el('div', {},
+      names.map(n => el('div', { class: 'card' },
+        el('div', { class: 'row' }, el('b', {}, n), el('span', {}, money(known(people[n])), unknown(people[n]) > 0 && el('span', { class: 'pending' }, ' ＋待確認'))),
+        people[n].map(o => el('div', { class: 'line' },
+          el('div', { class: 'grow' }, `${o.item} × ${o.qty}`, customTag(o),
+            el('div', { class: 'spec' }, spec(o) + (o.note ? '｜' + o.note : ''))),
+          el('div', { class: 'row' }, el('span', { class: 'spec' + (o.subtotal == null ? ' pending' : '') }, price(o.subtotal)),
+            g.open && mine[o.id] && el('button', { class: 'btn danger small', onclick: () => cancel(o) }, '取消')))))),
+      el('p', { class: 'sub', style: 'text-align:right' }, `共 ${data.orders.reduce((s, o) => s + o.qty, 0)} 杯，${money(known(data.orders))}`,
+        pend > 0 && `（另有 ${pend} 筆價格待團主確認）`));
+  }
+
+  async function cancel(o) {
+    if (!confirm(`確定取消「${o.item}」？`)) return;
+    try {
+      await api('cancel', { id: o.id, token: mine[o.id] });
+      delete mine[o.id]; store.set('drink-tokens', JSON.stringify(mine));
+      toast('已取消'); await refresh(); draw();
+    } catch (e) { toast(e.message); }
+  }
+
+  // item = null 代表自己填
+  function pick(item) {
+    if (!g.open) return toast('這團已經截止囉');
+    const custom = !item;
+    const sizes = custom ? ['中杯', '大杯', '不指定'] : Object.keys(item.price);
+    const c = { custom, item: custom ? '' : item.name, size: !custom && sizes.length === 1 ? sizes[0] : '', opts: {}, qty: 1, note: '' };
+    shop.options.forEach(o => c.opts[o.group] = []);
+    const err = el('div', { class: 'err' });
+    const addBtn = el('button', { class: 'btn' });
+    const nameIn = custom && el('input', { maxlength: 30, placeholder: '例如：冬季限定桂圓紅棗茶' });
+    const priceIn = custom && el('input', { type: 'number', inputmode: 'numeric', min: 0, max: 9999, placeholder: '不確定可以留空，團主會補上' });
+    const extra = () => shop.options.reduce((s, o) => s + c.opts[o.group].reduce((t, n) => t + o.choices.find(x => x.name === n).price, 0), 0);
+    const base = () => custom ? (priceIn.value === '' ? null : Number(priceIn.value)) : (item.price[c.size] ?? 0);
+    const unit = () => base() == null ? null : base() + extra();
+    function upd() {
+      const u = unit();
+      addBtn.textContent = u == null ? '加入（價格待確認）' : `加入　${money(u * c.qty)}`;
+      err.textContent = '';
+    }
+    function chipGroup(list, isOn, toggle) {
+      const box = el('div', { class: 'chips' });
+      const draw = () => box.replaceChildren(...list.map(v => el('button', { class: 'chip' + (isOn(v) ? ' on' : ''), onclick: () => { toggle(v); draw(); upd(); } }, v.label)));
+      draw();
+      return box;
+    }
+    const qty = el('b', {}, '1');
+    const note = el('input', { maxlength: 50, placeholder: '例如：要吸管、幫同事點' });
+    priceIn && priceIn.addEventListener('input', upd);
+    addBtn.addEventListener('click', () => {
+      if (custom) { c.item = nameIn.value.trim(); if (!c.item) return err.textContent = '請填寫飲料名稱'; }
+      if (!c.size) return err.textContent = '請選擇尺寸';
+      const miss = shop.options.find(o => o.required && !c.opts[o.group].length);
+      if (miss) return err.textContent = '請選擇' + miss.group;
+      if (custom && base() != null && !(base() >= 0)) return err.textContent = '價格不正確';
+      c.note = note.value.trim();
+      const optText = shop.options.flatMap(o => c.opts[o.group]).join('・');
+      cart.push({ custom, item: c.item, size: c.size === '不指定' ? '' : c.size, price: custom ? base() : null,
+        opts: JSON.parse(JSON.stringify(c.opts)), optText, qty: c.qty, note: c.note, unit: unit() });
+      closeSheet(); drawBar(); toast(`已加入 ${c.item}`);
+    });
+    upd();
+    openSheet(
+      el('h3', {}, custom ? '自己填飲料' : item.name),
+      custom ? el('div', { class: 'spec' }, '菜單上沒列出的品項，可以對照菜單圖片填寫') : item.desc && el('div', { class: 'spec' }, item.desc),
+      custom && [el('label', { class: 'f' }, '飲料名稱 *'), nameIn],
+      el('div', { class: 'opt-label' }, '尺寸'),
+      chipGroup(sizes.map(s => ({ v: s, label: custom ? s : `${s} $${item.price[s]}` })), x => c.size === x.v, x => c.size = x.v),
+      custom && [el('label', { class: 'f' }, '單價（選填）'), priceIn],
+      shop.options.map(o => [
+        el('div', { class: 'opt-label' }, o.group + (o.required ? '' : o.multi ? '（可複選）' : '（選填）')),
+        chipGroup(o.choices.map(ch => ({ v: ch.name, label: ch.name + (ch.price ? ` +$${ch.price}` : '') })),
+          x => c.opts[o.group].includes(x.v),
+          x => {
+            const a = c.opts[o.group], i = a.indexOf(x.v);
+            if (o.multi) i < 0 ? a.push(x.v) : a.splice(i, 1);
+            else c.opts[o.group] = i < 0 ? [x.v] : (o.required ? a : []);
+          })]),
+      el('div', { class: 'opt-label' }, '數量'),
+      el('div', { class: 'stepper' },
+        el('button', { onclick: () => { c.qty = Math.max(1, c.qty - 1); qty.textContent = c.qty; upd(); } }, '−'), qty,
+        el('button', { onclick: () => { c.qty = Math.min(20, c.qty + 1); qty.textContent = c.qty; upd(); } }, '+')),
+      el('label', { class: 'f' }, '備註（選填）'), note,
+      err,
+      el('div', { class: 'actions' }, el('button', { class: 'btn ghost', onclick: closeSheet }, '取消'), addBtn));
+    if (custom) nameIn.focus();
+  }
+
+  function cartTotal() {
+    const t = cart.reduce((s, c) => s + (c.unit == null ? 0 : c.unit * c.qty), 0);
+    return [money(t), cart.some(c => c.unit == null) && ' ＋待確認'];
+  }
+  function drawBar() {
+    document.querySelector('.bar')?.remove();
+    if (!cart.length || !g.open) return;
+    const n = cart.reduce((s, c) => s + c.qty, 0);
+    document.body.append(el('div', { class: 'bar' }, el('div', { class: 'wrap' },
+      el('span', {}, `${n} 杯　`, el('b', {}, cartTotal())),
+      el('button', { class: 'btn', onclick: checkout }, '確認送出'))));
+  }
+
+  function checkout() {
+    const name = el('input', { maxlength: 20, autocomplete: 'name', value: store.get('drink-name') || '', placeholder: '大家才知道是誰的' });
+    const err = el('div', { class: 'err' });
+    const send = el('button', { class: 'btn' }, '送出訂單');
+    const lines = el('div');
+    function drawLines() {
+      lines.replaceChildren(...cart.map((c, i) => el('div', { class: 'line' },
+        el('div', { class: 'grow' }, `${c.item} × ${c.qty}`, customTag(c), el('div', { class: 'spec' }, spec({ size: c.size, opts: c.optText }) + (c.note ? '｜' + c.note : ''))),
+        el('span', { class: c.unit == null ? 'pending' : '' }, price(c.unit == null ? null : c.unit * c.qty)),
+        el('button', { class: 'x', 'aria-label': '移除', onclick: () => { cart.splice(i, 1); drawBar(); cart.length ? drawLines() : closeSheet(); } }, '✕'))),
+        el('div', { class: 'row', style: 'margin-top:8px;font-weight:700' }, el('span', {}, '合計'), el('span', {}, cartTotal())));
+    }
+    drawLines();
+    send.addEventListener('click', async () => {
+      if (!name.value.trim()) { err.textContent = '請填寫姓名'; return name.focus(); }
+      send.disabled = true; send.textContent = '送出中…'; err.textContent = '';
+      try {
+        const r = await api('order', { groupId: id, name: name.value.trim(),
+          cups: cart.map(c => ({ custom: c.custom, item: c.item, size: c.size, price: c.price, opts: c.opts, qty: c.qty, note: c.note })) });
+        store.set('drink-name', name.value.trim());
+        r.ids.forEach(x => mine[x] = r.token); store.set('drink-tokens', JSON.stringify(mine));
+        cart = []; cart.gid = id; closeSheet();
+        toast(`點好了！共 ${money(r.total)}${r.pending ? '（部分價格待確認）' : ''}`);
+        tab = 'list'; await refresh(); draw();
+      } catch (e) { err.textContent = e.message; send.disabled = false; send.textContent = '送出訂單'; }
+    });
+    openSheet(el('h3', {}, '確認訂單'), el('div', { class: 'spec' }, g.title + '・' + shop.name), lines,
+      el('label', { class: 'f' }, '你的名字 *'), name, err,
+      el('div', { class: 'actions' }, el('button', { class: 'btn ghost', onclick: closeSheet }, '繼續點'), send));
+  }
+
+  function showMenu() {
+    openSheet(el('h3', {}, shop.name + ' 菜單'),
+      shop.menuImages.map(u => el('a', { href: u, target: '_blank', rel: 'noopener' }, el('img', { class: 'menuimg', src: u, alt: shop.name + ' 菜單', loading: 'lazy' }))),
+      el('div', { class: 'actions' }, el('button', { class: 'btn', onclick: closeSheet }, '關閉')));
+  }
+
+  const dl = el('span', { class: 'badge' + (g.open ? '' : ' off') }, g.open ? left(g.deadline) : '已截止');
+  page(
+    el('a', { class: 'back', href: '#/' }, '← 所有的團'),
+    el('header', { class: 'top' },
+      el('div', { class: 'row' }, el('h1', {}, g.title), dl),
+      el('p', { class: 'sub' }, shop.name + (shop.phone ? '　·　' + shop.phone : '')),
+      el('p', { class: 'sub' }, '截止時間：' + when(g.deadline)),
+      g.note && el('p', { class: 'sub' }, '團主說：' + g.note),
+      shop.menuImages.length > 0 && el('button', { class: 'btn ghost small', style: 'margin-top:8px', onclick: showMenu }, '📋 看菜單圖片')),
+    body,
+    el('footer', {}, ''));
+  draw();
+  tick(() => { dl.textContent = left(g.deadline); if (g.open && g.deadline <= Date.now()) viewGroup(id, tab); });
+}
+
+/* ================= 團主管理 ================= */
+function needLogin(next) {
+  const pw = el('input', { type: 'password', autocomplete: 'current-password', placeholder: '團主密碼' });
+  const err = el('div', { class: 'err' });
+  const go = el('button', { class: 'btn' }, '登入');
+  async function submit() {
+    go.disabled = true; err.textContent = '';
+    store.set('pw', pw.value, sessionStorage);
+    try { await adminApi('login'); next(); }
+    catch (e) { err.textContent = e.message; go.disabled = false; }
+  }
+  go.addEventListener('click', submit);
+  pw.addEventListener('keydown', e => e.key === 'Enter' && submit());
+  page(el('a', { class: 'back', href: '#/' }, '← 回首頁'),
+    el('header', { class: 'top' }, el('h1', {}, '團主管理'), el('p', { class: 'sub' }, '只有團主可以開團、編輯菜單和看統計')),
+    el('div', { class: 'card' }, el('label', { class: 'f' }, '密碼'), pw, err, el('div', { class: 'actions' }, go)));
+  pw.focus();
+}
+function guard(fn) {
+  return async (...a) => {
+    if (!store.get('pw', sessionStorage)) return needLogin(() => fn(...a));
+    try { await fn(...a); } catch (e) { if (e.auth) needLogin(() => fn(...a)); else throw e; }
+  };
+}
+function logout() { store.del('pw', sessionStorage); location.hash = '#/'; }
+function dtInput(ms) {
+  const d = new Date(ms - new Date(ms).getTimezoneOffset() * 60000);
+  return el('input', { type: 'datetime-local', value: d.toISOString().slice(0, 16) });
+}
+
+const viewAdmin = guard(async function () {
+  loading();
+  let d;
+  try { d = await adminApi('admin'); } catch (e) { if (e.auth) throw e; return failed(e); }
+
+  const shopSel = el('select', {}, d.shops.map(s => el('option', { value: s.name }, s.name)));
+  const title = el('input', { maxlength: 40, placeholder: '例如：週三下午茶（留空自動命名）' });
+  const dl = dtInput(Math.ceil((Date.now() + 3600e3) / 1800e3) * 1800e3);
+  const note = el('textarea', { maxlength: 300, placeholder: '例如：16:30 前到、統一放茶水間、請找小美付錢' });
+  const allow = el('input', { type: 'checkbox', checked: true });
+  const err = el('div', { class: 'err' });
+  const create = el('button', { class: 'btn' }, '開團');
+  create.addEventListener('click', async () => {
+    const t = new Date(dl.value).getTime();
+    if (!shopSel.value) return err.textContent = '請先新增店家';
+    if (!t) return err.textContent = '請設定截止時間';
+    create.disabled = true; err.textContent = '';
+    try {
+      const r = await adminApi('create', { shop: shopSel.value, title: title.value, deadline: t, note: note.value, allowCustom: allow.checked });
+      const link = groupLink(r.id);
+      openSheet(el('h3', {}, '開團成功 🎉'), el('p', { class: 'sub' }, '把這個連結傳給大家：'),
+        el('div', { class: 'linkbox' }, el('input', { value: link, readonly: true }), el('button', { class: 'btn small', onclick: () => copy(link, '連結已複製') }, '複製')),
+        el('div', { class: 'actions' }, el('button', { class: 'btn ghost', onclick: () => { closeSheet(); viewAdmin(); } }, '完成')));
+    } catch (e) { err.textContent = e.message; create.disabled = false; }
+  });
+
+  const gcard = g => el('div', { class: 'card' },
+    el('div', { class: 'row' },
+      el('div', { class: 'grow' }, el('div', { class: 'title' }, g.title), el('div', { class: 'sub' }, `${g.shop}　·　${g.cups} 杯　·　截止 ${when(g.deadline)}`)),
+      el('span', { class: 'badge' + (g.open ? '' : ' off') }, g.open ? left(g.deadline) : (g.status === '截止' ? '已關閉' : '已截止'))),
+    el('div', { class: 'actions', style: 'justify-content:flex-start;margin-top:10px' },
+      el('a', { class: 'btn small', href: '#/admin/' + encodeURIComponent(g.id), style: 'text-decoration:none' }, '統計與收款'),
+      el('button', { class: 'btn ghost small', onclick: () => copy(groupLink(g.id), '連結已複製') }, '複製連結')));
+
+  page(
+    el('div', { class: 'row' }, el('a', { class: 'back', href: '#/' }, '← 回首頁'), el('button', { class: 'back', style: 'background:none;border:0', onclick: logout }, '登出')),
+    el('header', { class: 'top' }, el('h1', {}, '團主管理')),
+    el('h2', {}, '開新團'),
+    el('div', { class: 'card' },
+      el('label', { class: 'f' }, '店家'), d.shops.length ? shopSel : el('p', { class: 'sub' }, '還沒有店家，請先在下方新增'),
+      el('label', { class: 'f' }, '團名'), title,
+      el('label', { class: 'f' }, '截止時間'), dl,
+      el('label', { class: 'f' }, '給大家的說明（選填）'), note,
+      el('label', { class: 'ck', style: 'margin-top:12px;font-size:.92rem;color:var(--ink)' }, allow, '允許大家自己填菜單上沒有的品項'),
+      err, el('div', { class: 'actions' }, create)),
+    el('h2', {}, '我的團'),
+    d.groups.length ? d.groups.map(gcard) : el('p', { class: 'empty' }, '還沒開過團'),
+    el('div', { class: 'row' }, el('h2', {}, '店家與菜單'), el('a', { class: 'btn ghost small', href: '#/admin/shop/', style: 'text-decoration:none' }, '＋ 新增店家')),
+    d.shops.map(s => el('a', { class: 'card', href: '#/admin/shop/' + encodeURIComponent(s.name) },
+      el('div', { class: 'row' }, el('div', { class: 'grow' }, el('div', { class: 'title' }, s.name),
+        el('div', { class: 'sub' }, `${s.items} 個品項　·　${s.options} 組選項`)), el('span', { class: 'sub' }, '編輯 ›')))),
+    el('footer', {}, '也可以直接在 Google 試算表編輯「店家」「品項」「選項」分頁'));
+});
+
+const viewAdminGroup = guard(async function (id) {
+  loading();
+  let d;
+  try { d = await adminApi('orders', { id }); } catch (e) { if (e.auth) throw e; return failed(e, '#/admin'); }
+  const g = d.group, orders = d.orders.filter(o => o.status !== '已取消');
+  const cups = orders.reduce((s, o) => s + o.qty, 0), total = known(orders), pend = unknown(orders);
+
+  const agg = {};
+  orders.forEach(o => {
+    const k = [o.item, o.size, o.opts].join('|');
+    (agg[k] = agg[k] || { ...o, qty: 0, notes: [] }).qty += o.qty;
+    if (o.note) agg[k].notes.push(o.note);
+  });
+  const rows = Object.values(agg).sort((a, b) => (a.custom - b.custom) || a.item.localeCompare(b.item, 'zh-Hant') || a.size.localeCompare(b.size));
+  const shopText = `【${g.shop}】${g.title}\n` + rows.map(r => `${r.item} ${spec(r)} ×${r.qty}` + (r.notes.length ? `（${r.notes.join('；')}）` : '')).join('\n') + `\n共 ${cups} 杯`;
+
+  const people = {};
+  orders.forEach(o => (people[o.name] = people[o.name] || []).push(o));
+  const names = Object.keys(people);
+  const isPaid = n => people[n].every(o => o.paid);
+  const got = names.filter(isPaid).reduce((s, n) => s + known(people[n]), 0);
+  const payText = `【${g.title}】收款\n` + names.map(n => `${isPaid(n) ? '✅' : '⬜'} ${n} ${money(known(people[n]))}${unknown(people[n]) ? '＋待確認' : ''}`).join('\n');
+
+  const act = (action, data, msg) => async () => {
+    try { await adminApi(action, data); if (msg) toast(msg); viewAdminGroup(id); } catch (e) { toast(e.message); }
+  };
+  async function setPrice(o) {
+    const v = await ask(`「${o.item}」單價`, el('input', { type: 'number', inputmode: 'numeric', min: 0, value: o.unit ?? '' }), `含加料的一杯價格，會乘上數量 ${o.qty}`);
+    if (v === null) return;
+    act('price', { id: o.id, unit: v }, '已更新價格')();
+  }
+  async function remove(o) { if (confirm(`刪除 ${o.name} 的「${o.item}」？`)) act('remove', { id: o.id }, '已刪除')(); }
+  function editDeadline() {
+    const dl = dtInput(Math.max(g.deadline, Date.now() + 1800e3));
+    openSheet(el('h3', {}, '修改截止時間'), dl, el('p', { class: 'spec' }, '延後到未來的時間後，這團會重新開放點單。'),
+      el('div', { class: 'actions' }, el('button', { class: 'btn ghost', onclick: closeSheet }, '取消'),
+        el('button', { class: 'btn', onclick: () => { const t = new Date(dl.value).getTime(); if (t) { closeSheet(); act('update', { id, deadline: t, status: '開放' }, '已更新')(); } } }, '儲存')));
+  }
+
+  page(
+    el('a', { class: 'back', href: '#/admin' }, '← 團主管理'),
+    el('header', { class: 'top' },
+      el('div', { class: 'row' }, el('h1', {}, g.title), el('span', { class: 'badge' + (g.open ? '' : ' off') }, g.open ? left(g.deadline) : '已截止')),
+      el('p', { class: 'sub' }, `${g.shop}　·　截止 ${when(g.deadline)}`),
+      el('label', { class: 'ck', style: 'margin-top:6px' },
+        el('input', { type: 'checkbox', checked: g.allowCustom, onchange: e => act('update', { id, allowCustom: e.target.checked }, '已更新')() }), '允許自己填品項'),
+      el('div', { class: 'actions', style: 'justify-content:flex-start' },
+        el('button', { class: 'btn ghost small', onclick: () => copy(groupLink(id), '連結已複製') }, '複製點餐連結'),
+        el('a', { class: 'btn ghost small', href: '#/g/' + encodeURIComponent(id), style: 'text-decoration:none' }, '開啟點餐頁'),
+        el('button', { class: 'btn ghost small', onclick: editDeadline }, g.open ? '修改截止時間' : '重新開放'),
+        g.open && el('button', { class: 'btn danger small', onclick: () => confirm('確定立即截止？截止後大家就不能再點。') && act('update', { id, status: '截止' }, '已截止')() }, '立即截止'))),
+    el('div', { class: 'stats' },
+      el('div', { class: 'stat' }, el('b', {}, cups), el('span', {}, '杯')),
+      el('div', { class: 'stat' }, el('b', {}, names.length), el('span', {}, '人')),
+      el('div', { class: 'stat' }, el('b', {}, '$' + total.toLocaleString()), el('span', {}, '總金額')),
+      el('div', { class: 'stat' }, el('b', {}, '$' + (total - got).toLocaleString()), el('span', {}, '未收'))),
+    pend > 0 && el('div', { class: 'banner' }, `有 ${pend} 杯自填飲料還沒有價格，請在下方「個人明細」按「填價格」補上，金額才會算進去。`),
+
+    el('div', { class: 'row' }, el('h2', {}, '叫貨清單（同規格已合併）'),
+      rows.length > 0 && el('button', { class: 'btn ghost small', onclick: () => copy(shopText, '叫貨清單已複製') }, '複製文字')),
+    el('div', { class: 'card' }, rows.length ? el('table', {},
+      el('tr', {}, el('th', {}, '品項'), el('th', {}, '規格'), el('th', { style: 'text-align:right' }, '杯數')),
+      rows.map(r => el('tr', {}, el('td', {}, r.item, customTag(r), r.notes.length > 0 && el('div', { class: 'spec' }, r.notes.join('；'))),
+        el('td', { class: 'spec' }, spec(r)), el('td', { class: 'n' }, el('b', {}, '×' + r.qty)))))
+      : el('p', { class: 'empty' }, '還沒有人點')),
+
+    el('div', { class: 'row' }, el('h2', {}, '個人明細與收款'),
+      names.length > 0 && el('button', { class: 'btn ghost small', onclick: () => copy(payText, '收款清單已複製') }, '複製收款清單')),
+    names.map(n => el('div', { class: 'card' },
+      el('div', { class: 'row' }, el('b', { class: 'grow' }, n),
+        el('span', {}, money(known(people[n])), unknown(people[n]) > 0 && el('span', { class: 'pending' }, '＋?')),
+        el('label', { class: 'paid' }, el('input', { type: 'checkbox', checked: isPaid(n), onchange: e => act('paid', { groupId: id, name: n, paid: e.target.checked })() }), '已付')),
+      people[n].map(o => el('div', { class: 'line' },
+        el('div', { class: 'grow' }, `${o.item} × ${o.qty}`, customTag(o), el('div', { class: 'spec' }, spec(o) + (o.note ? '｜' + o.note : ''))),
+        o.custom ? el('button', { class: 'btn small ' + (o.subtotal == null ? '' : 'ghost'), onclick: () => setPrice(o) }, o.subtotal == null ? '填價格' : price(o.subtotal))
+                 : el('span', { class: 'spec' }, price(o.subtotal)),
+        el('button', { class: 'x', title: '刪除這杯', onclick: () => remove(o) }, '✕'))))),
+    el('footer', {}, d.orders.length - orders.length ? `另有 ${d.orders.length - orders.length} 杯已取消（試算表裡仍有紀錄）` : ''));
+});
+
+/* ---------- 店家與菜單編輯 ---------- */
+const PRESETS = {
+  '甜度': { required: true, multi: false, choices: '正常糖,少糖,半糖,微糖,無糖' },
+  '冰塊': { required: true, multi: false, choices: '正常冰,少冰,微冰,去冰,溫,熱' },
+  '加料': { required: false, multi: true, choices: '珍珠+10,椰果+10' }
+};
+const preset = k => ({ group: k, required: PRESETS[k].required, multi: PRESETS[k].multi,
+  choices: PRESETS[k].choices.split(',').map(x => { const [n, p] = x.split('+'); return { name: n, price: Number(p) || 0 }; }) });
+
+const viewShopEditor = guard(async function (name) {
+  loading();
+  let s;
+  if (name) {
+    try { s = (await adminApi('shopGet', { name })).shop; } catch (e) { if (e.auth) throw e; return failed(e, '#/admin'); }
+  } else {
+    s = { name: '', phone: '', menu: '', note: '', items: [], options: ['甜度', '冰塊', '加料'].map(preset) };
+  }
+  s.items = s.items.map(i => ({ cat: i.cat, name: i.name, m: i.m ?? '', l: i.l ?? '', desc: i.desc, off: !!i.off }));
+  if (!s.items.length) s.items.push({ cat: '', name: '', m: '', l: '', desc: '', off: false });
+  let dirty = false;
+  const bind = (obj, key, attrs = {}) => el('input', Object.assign({ value: obj[key] ?? '', oninput: e => { obj[key] = e.target.value; dirty = true; } }, attrs));
+  const check = (obj, key, label) => el('label', { class: 'ck' }, el('input', { type: 'checkbox', checked: obj[key], onchange: e => { obj[key] = e.target.checked; dirty = true; } }), label);
+
+  const itemsBox = el('div'), optsBox = el('div');
+  function drawItems() {
+    itemsBox.replaceChildren(
+      el('div', { class: 'ed-head' }, el('span', {}, '品項名稱'), el('span', {}, '中杯'), el('span', {}, '大杯'), el('span', { style: 'width:26px' }, '')),
+      ...s.items.map((it, i) => el('div', { class: 'ed-item' + (it.off ? ' off-item' : '') },
+        el('div', { class: 'ed-row' },
+          bind(it, 'name', { placeholder: '品項名稱', maxlength: 40 }),
+          bind(it, 'm', { class: 'p', type: 'number', inputmode: 'numeric', placeholder: '—' }),
+          bind(it, 'l', { class: 'p', type: 'number', inputmode: 'numeric', placeholder: '—' }),
+          el('button', { class: 'x', title: '刪除品項', onclick: () => { s.items.splice(i, 1); dirty = true; drawItems(); } }, '✕')),
+        el('div', { class: 'ed-row' },
+          bind(it, 'cat', { class: 'c', placeholder: '分類', maxlength: 20 }),
+          bind(it, 'desc', { placeholder: '說明（選填）', maxlength: 200 }),
+          el('label', { class: 'ck' }, el('input', { type: 'checkbox', checked: it.off, onchange: e => { it.off = e.target.checked; dirty = true; drawItems(); } }), '停售')))),
+      el('button', { class: 'btn ghost small', style: 'margin-top:10px', onclick: () => {
+        s.items.push({ cat: s.items.at(-1)?.cat || '', name: '', m: '', l: '', desc: '', off: false }); dirty = true; drawItems();
+        itemsBox.querySelectorAll('.ed-item').item(s.items.length - 1)?.querySelector('input')?.focus();
+      } }, '＋ 新增品項'));
+  }
+  function drawOpts() {
+    const missing = Object.keys(PRESETS).filter(k => !s.options.some(o => o.group === k));
+    optsBox.replaceChildren(
+      ...s.options.map((o, i) => el('div', { class: 'card', style: 'background:#fffcf8' },
+        el('div', { class: 'ed-row' },
+          bind(o, 'group', { placeholder: '選項名稱，例如：甜度、吸管、茶底', maxlength: 20 }),
+          el('button', { class: 'x', title: '刪除這組選項', onclick: () => { s.options.splice(i, 1); dirty = true; drawOpts(); } }, '✕')),
+        el('div', { class: 'ed-row', style: 'gap:14px' }, check(o, 'required', '必選'), check(o, 'multi', '可複選')),
+        el('div', { class: 'ed-head', style: 'margin-top:6px' }, el('span', {}, '選擇'), el('span', {}, '加價'), el('span', { style: 'width:26px' }, '')),
+        o.choices.map((c, j) => el('div', { class: 'ed-row' },
+          bind(c, 'name', { placeholder: '例如：半糖', maxlength: 20 }),
+          bind(c, 'price', { class: 'p', type: 'number', inputmode: 'numeric', placeholder: '0' }),
+          el('button', { class: 'x', onclick: () => { o.choices.splice(j, 1); dirty = true; drawOpts(); } }, '✕'))),
+        el('button', { class: 'btn ghost small', style: 'margin-top:6px', onclick: () => { o.choices.push({ name: '', price: 0 }); dirty = true; drawOpts(); } }, '＋ 新增選擇'))),
+      el('div', { class: 'actions', style: 'justify-content:flex-start' },
+        el('button', { class: 'btn ghost small', onclick: () => { s.options.push({ group: '', required: false, multi: false, choices: [{ name: '', price: 0 }] }); dirty = true; drawOpts(); } }, '＋ 新增自訂選項'),
+        missing.map(k => el('button', { class: 'btn ghost small', onclick: () => { s.options.push(preset(k)); dirty = true; drawOpts(); } }, '＋ ' + k))));
+  }
+  drawItems(); drawOpts();
+
+  const err = el('div', { class: 'err' });
+  const save = el('button', { class: 'btn' }, '儲存');
+  save.addEventListener('click', async () => {
+    err.textContent = '';
+    const items = s.items.filter(i => String(i.name).trim() || String(i.m).trim() || String(i.l).trim());
+    const options = s.options.map(o => ({ ...o, choices: o.choices.filter(c => String(c.name).trim()) }));
+    save.disabled = true; save.textContent = '儲存中…';
+    try {
+      const r = await adminApi('shopSave', { original: name, shop: { ...s, items, options } });
+      dirty = false; toast('已儲存');
+      location.hash = '#/admin/shop/' + encodeURIComponent(r.name);
+      if (r.name === name) viewShopEditor(name);
+    } catch (e) { err.textContent = e.message; save.disabled = false; save.textContent = '儲存'; }
+  });
+  async function del() {
+    if (!confirm(`確定刪除「${name}」和它所有品項、選項？已經點的訂單不受影響。`)) return;
+    try { await adminApi('shopDelete', { name }); toast('已刪除'); dirty = false; location.hash = '#/admin'; } catch (e) { toast(e.message); }
+  }
+  const back = el('a', { class: 'back', href: '#/admin', onclick: e => { if (dirty && !confirm('還沒儲存，確定離開？')) e.preventDefault(); } }, '← 團主管理');
+
+  page(back,
+    el('header', { class: 'top' }, el('h1', {}, name ? '編輯 ' + name : '新增店家')),
+    el('div', { class: 'card' },
+      el('label', { class: 'f' }, '店名 *'), bind(s, 'name', { maxlength: 30 }),
+      el('label', { class: 'f' }, '電話'), bind(s, 'phone', { maxlength: 30, type: 'tel' }),
+      el('label', { class: 'f' }, '菜單圖片網址（多張用逗號隔開，可貼 Google 雲端硬碟分享連結）'), bind(s, 'menu', { placeholder: 'https://…' }),
+      el('label', { class: 'f' }, '店家備註'), bind(s, 'note', { maxlength: 300, placeholder: '例如：滿 10 杯外送' })),
+    el('h2', {}, '品項'),
+    el('p', { class: 'sub' }, '不用把整份菜單都輸入，只列常點的就好；開團時可以讓大家自己填其他品項。只有一種尺寸就只填一個價格。'),
+    el('div', { class: 'card' }, itemsBox),
+    el('h2', {}, '選項（點飲料時要選的，例如甜度、冰塊、加料，也可以自己加）'),
+    optsBox,
+    err,
+    el('div', { class: 'savebar' }, name && el('button', { class: 'btn danger', onclick: del }, '刪除店家'), el('span', { class: 'grow' }), save));
+});
+
+route();
+</script>
+</body>
+</html>
