@@ -786,7 +786,7 @@ async function viewGroup(id, tab = 'menu') {
       } catch (e) { err.textContent = e.message; send.disabled = false; send.textContent = '送出訂單'; }
     });
     openSheet(el('h3', {}, '確認訂單'), el('div', { class: 'spec' }, g.title + '・' + shop.name), lines,
-      el('label', { class: 'f' }, '你的名字 *'), name, err,
+      el('label', { class: 'f' }, '你的分機號 *'), name, err,
       el('div', { class: 'actions' }, el('button', { class: 'btn ghost', onclick: closeSheet }, '繼續點'), send));
   }
 
